@@ -1,6 +1,6 @@
-# Planificador de Viajes
+# System Planner
 
-App para armar el cronograma día a día de un viaje, con horarios por actividad.
+Tu planner personal: notas, lugares, contactos, listas, recordatorios y viajes (con agenda día a día y gastos).
 
 ## Cómo correrlo localmente
 
@@ -25,7 +25,7 @@ App para armar el cronograma día a día de un viaje, con horarios por actividad
    npm run dev
    ```
 
-5. Abrí el navegador en [http://localhost:3000](http://localhost:3000)
+5. Abrí el navegador en [http://localhost:3010](http://localhost:3010)
 
 ## Qué incluye esta primera versión
 

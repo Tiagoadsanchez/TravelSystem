@@ -12,8 +12,8 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Rumbo · Cuaderno de viajes",
-  description: "Cuaderno de viajes para planear tu agenda día a día",
+  title: "System Planner · Tu día a día y tus viajes",
+  description: "Notas, lugares, contactos, listas, recordatorios y viajes en un solo lugar",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

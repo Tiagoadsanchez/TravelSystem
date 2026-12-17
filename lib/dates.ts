@@ -69,3 +69,25 @@ export function edad(nacimiento: string, referencia: string = hoyISO()): number 
 export function hora(valor: string | null): string {
   return valor ? valor.slice(0, 5) : "";
 }
+
+// Días que faltan para el próximo cumpleaños (0 = hoy).
+export function diasHastaCumple(nacimiento: string, referencia: string = hoyISO()): number {
+  const n = fechaLocal(nacimiento);
+  const r = fechaLocal(referencia);
+  const anio = r.getFullYear();
+  const pad2 = (x: number) => String(x).padStart(2, "0");
+  // el 29/2 se festeja el 28/2 en años no bisiestos
+  const esBisiesto = (a: number) => (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0;
+  const cumpleEn = (a: number) => {
+    const dia = n.getMonth() === 1 && n.getDate() === 29 && !esBisiesto(a) ? 28 : n.getDate();
+    return `${a}-${pad2(n.getMonth() + 1)}-${pad2(dia)}`;
+  };
+  const esteAnio = cumpleEn(anio);
+  return esteAnio >= referencia ? diasEntre(referencia, esteAnio) : diasEntre(referencia, cumpleEn(anio + 1));
+}
+
+export function textoCumple(dias: number): string {
+  if (dias === 0) return "¡Cumple hoy!";
+  if (dias === 1) return "Cumple mañana";
+  return `Cumple en ${dias} días`;
+}

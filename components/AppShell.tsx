@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Compass, Menu } from "lucide-react";
 import { useAuth } from "@/lib/AuthProvider";
-import AuthGate from "@/components/AuthGate";
+import AuthGate, { RUTAS_PUBLICAS } from "@/components/AuthGate";
 import Sidebar from "@/components/Sidebar";
 
 const COLLAPSED_KEY = "sidebar-collapsed";
@@ -37,8 +37,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     }
   }
 
-  // Sin sesión (login) no hay menú: solo el contenido centrado.
-  if (!user) {
+  // Sin sesión, o en login/restablecer, no hay menú: solo el contenido centrado.
+  if (!user || RUTAS_PUBLICAS.includes(pathname)) {
     return (
       <main className="auth-main">
         <AuthGate>{children}</AuthGate>
@@ -58,7 +58,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <Menu size={22} />
         </button>
         <Compass className="brand-icon" size={22} aria-hidden="true" />
-        <span>Rumbo</span>
+        <span>System Planner</span>
       </div>
 
       <div

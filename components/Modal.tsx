@@ -21,7 +21,20 @@ export default function Modal({ open, title, onClose, children, footer }: ModalP
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      // El campo con autoFocus ya tiene el foco acá (React lo enfoca antes de este efecto),
+      // pero showModal() lo mueve al primer botón (la X de cerrar). Lo devolvemos al campo,
+      // o al primero del formulario, así se escribe directo y Enter guarda en vez de cerrar.
+      const previo = document.activeElement;
+      dialog.showModal();
+      const campo =
+        previo instanceof HTMLElement && dialog.contains(previo)
+          ? previo
+          : dialog.querySelector<HTMLElement>(
+              ".modal-content input:not([type=hidden]):not([type=checkbox]), .modal-content textarea, .modal-content select"
+            );
+      campo?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 

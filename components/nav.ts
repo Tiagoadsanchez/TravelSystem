@@ -1,4 +1,16 @@
-import { House, Map, Tag, Users, Wallet, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  Contact,
+  House,
+  ListChecks,
+  Map,
+  MapPin,
+  StickyNote,
+  Tag,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -13,22 +25,30 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-// Para agregar un módulo nuevo (Gastos, Viajeros, Documentos...), sumá una línea acá.
+// Para agregar un módulo nuevo, sumá una línea acá.
 export const NAV_GROUPS: NavGroup[] = [
   {
+    items: [{ href: "/", label: "Inicio", icon: House }],
+  },
+  {
+    title: "Día a día",
     items: [
-      { href: "/", label: "Inicio", icon: House },
+      { href: "/notas", label: "Notas", icon: StickyNote },
+      { href: "/recordatorios", label: "Recordatorios", icon: Bell },
+      { href: "/listas", label: "Listas", icon: ListChecks },
+      { href: "/lugares", label: "Lugares", icon: MapPin },
+      { href: "/contactos", label: "Contactos", icon: Contact },
+    ],
+  },
+  {
+    title: "Viajes",
+    items: [
       {
         href: "/viajes",
         label: "Mis viajes",
         icon: Map,
         matchPrefixes: ["/viaje/"],
       },
-    ],
-  },
-  {
-    title: "Gestión",
-    items: [
       { href: "/gastos", label: "Gastos", icon: Wallet },
       { href: "/viajeros", label: "Viajeros", icon: Users },
       { href: "/categorias", label: "Categorías", icon: Tag },

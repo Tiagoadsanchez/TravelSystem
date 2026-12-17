@@ -31,7 +31,7 @@ export default function Sidebar({
       <div className="sidebar-header">
         <Link href="/" className="sidebar-brand" onClick={onNavigate}>
           <Compass size={26} aria-hidden="true" />
-          <span className="sidebar-label">Rumbo</span>
+          <span className="sidebar-label">System Planner</span>
         </Link>
         <button
           type="button"

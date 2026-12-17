@@ -110,10 +110,10 @@ body {
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: var(--text);
   text-decoration: none;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -1258,4 +1258,241 @@ button.persona-row:hover {
 
 .rbc-today {
   background: var(--primary-soft);
+}
+
+/* ---------- Día a día (notas, lugares, contactos, listas, recordatorios) ---------- */
+
+.filtros-wrap {
+  flex-wrap: wrap;
+}
+
+.filtros-wrap select {
+  min-width: 0;
+}
+
+.busqueda {
+  flex: 1;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+}
+
+.links-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--text-2);
+}
+
+.badge-fui {
+  background: var(--surface-2);
+  color: var(--text-3);
+  border: 1px solid var(--border);
+}
+
+.badge-favorito {
+  background: var(--sand);
+  color: var(--note-text);
+}
+
+.estrellas {
+  display: inline-flex;
+  vertical-align: middle;
+  gap: 1px;
+  color: var(--border-strong);
+}
+
+.estrellas .llena {
+  color: #e0a526;
+  fill: #e0a526;
+}
+
+.estrellas.editable {
+  margin-bottom: 8px;
+}
+
+.estrellas.editable button {
+  background: none;
+  padding: 2px;
+  color: var(--border-strong);
+}
+
+.estrellas.editable button:hover {
+  background: var(--primary-soft);
+}
+
+.lugar-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.lugar-notas {
+  margin: 6px 0 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.notas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+.nota-libre {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nota-libre.fijada {
+  box-shadow: inset 0 0 0 2px var(--sand);
+}
+
+.nota-titulo-btn {
+  background: none;
+  color: var(--note-text);
+  padding: 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.nota-titulo-btn:hover {
+  background: none;
+  text-decoration: underline;
+}
+
+.nota-libre .nota-texto {
+  max-height: 220px;
+  overflow: hidden;
+}
+
+.nota-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.nota-etiqueta {
+  font-weight: 700;
+}
+
+.nota-fecha {
+  margin-left: auto;
+}
+
+.checkbox-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.checkbox-inline input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+
+.persona-relacion {
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.persona-sub svg {
+  vertical-align: -1px;
+}
+
+.cumple-cerca {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.listas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+.recordatorio-row .checklist-label {
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+
+.recordatorio-row .checklist-label input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.recordatorio-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vencido {
+  color: var(--danger);
+}
+
+.inicio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  align-items: start;
+}
+
+.inicio-grid .panel-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Login / recuperar contraseña ---------- */
+
+.login-alt {
+  display: block;
+  margin-top: 12px;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+}
+
+.login-alt:hover {
+  background: none;
+}
+
+.aviso {
+  background: var(--primary-soft);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
 }

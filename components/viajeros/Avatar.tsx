@@ -1,5 +1,9 @@
 function iniciales(nombre: string): string {
-  const partes = nombre.trim().split(/\s+/).filter(Boolean);
+  // solo letras y números: "[Prueba] Juan" -> "PJ", no "[J"
+  const partes = nombre
+    .split(/\s+/)
+    .map((p) => p.replace(/[^\p{L}\p{N}]/gu, ""))
+    .filter(Boolean);
   if (partes.length === 0) return "?";
   const primera = partes[0][0];
   const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";

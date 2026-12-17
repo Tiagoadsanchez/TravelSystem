@@ -2,34 +2,61 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Cake } from "lucide-react";
+import RecordatorioRow from "@/components/recordatorios/RecordatorioRow";
 import { listarViajes } from "@/lib/data/viajes";
-import { diasEntre, fechaCorta, hoyISO } from "@/lib/dates";
-import type { Viaje } from "@/lib/types";
+import { listarRecordatorios, marcarRecordatorio } from "@/lib/data/recordatorios";
+import { listarNotas } from "@/lib/data/notas";
+import { listarContactos } from "@/lib/data/contactos";
+import { diasEntre, diasHastaCumple, fechaCorta, hoyISO, textoCumple } from "@/lib/dates";
+import type { Contacto, Nota, Recordatorio, Viaje } from "@/lib/types";
 
 function textoCuentaRegresiva(dias: number): string {
   if (dias === 1) return "mañana";
   return `faltan ${dias} días`;
 }
 
+const DIAS_CUMPLES = 30;
+
 export default function Inicio() {
   const [viajes, setViajes] = useState<Viaje[]>([]);
+  const [recordatorios, setRecordatorios] = useState<Recordatorio[]>([]);
+  const [notas, setNotas] = useState<Nota[]>([]);
+  const [contactos, setContactos] = useState<Contacto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // si las tablas del día a día todavía no existen en Supabase, avisamos en vez de romper
+  const [faltaLibreta, setFaltaLibreta] = useState(false);
+
+  async function cargar() {
+    const [v, r, n, c] = await Promise.all([
+      listarViajes(),
+      listarRecordatorios(),
+      listarNotas(),
+      listarContactos(),
+    ]);
+    if (v.error) setError(v.error.message);
+    else setViajes(v.data ?? []);
+    setFaltaLibreta(Boolean(r.error || n.error || c.error));
+    setRecordatorios(r.data);
+    setNotas(n.data);
+    setContactos(c.data);
+    setLoading(false);
+  }
 
   useEffect(() => {
-    async function cargar() {
-      const { data, error } = await listarViajes();
-      if (error) setError(error.message);
-      else setViajes(data ?? []);
-      setLoading(false);
-    }
     cargar();
   }, []);
+
+  async function marcar(r: Recordatorio) {
+    const { error } = await marcarRecordatorio(r.id, !r.completado);
+    if (error) setError(error.message);
+    else await cargar();
+  }
 
   const hoy = hoyISO();
   const proximos = viajes.filter((v) => v.fecha_inicio > hoy);
   const enCurso = viajes.filter((v) => v.fecha_inicio <= hoy && v.fecha_fin >= hoy);
-  const realizados = viajes.filter((v) => v.fecha_fin < hoy);
 
   // viajes viene ordenado por fecha de inicio: el primero de cada lista es el más cercano
   const destacado = enCurso[0] ?? proximos[0] ?? null;
@@ -47,15 +74,24 @@ export default function Inicio() {
       detalle = `Día ${actual} de ${total} · ${rango}`;
       progreso = (actual / total) * 100;
     } else {
-      etiqueta = "Tu próximo destino";
+      etiqueta = "Tu próximo viaje";
       detalle = `${textoCuentaRegresiva(diasEntre(hoy, destacado.fecha_inicio))} · ${rango}`;
     }
   }
 
+  const paraHoy = recordatorios.filter((r) => !r.completado && r.fecha <= hoy);
+  const proximosRecordatorios = recordatorios.filter((r) => !r.completado && r.fecha > hoy).slice(0, 3);
+  const fijadas = notas.filter((n) => n.fijada);
+  const cumples = contactos
+    .filter((c) => c.cumpleanos)
+    .map((c) => ({ contacto: c, dias: diasHastaCumple(c.cumpleanos as string, hoy) }))
+    .filter((x) => x.dias <= DIAS_CUMPLES)
+    .sort((a, b) => a.dias - b.dias);
+
   return (
     <div>
       <h1>Inicio</h1>
-      <p className="card-sub">Tu cuaderno de viajes.</p>
+      <p className="card-sub">Tu día a día y tus viajes, en un solo lugar.</p>
 
       {error && <p className="error">{error}</p>}
       {loading && <p className="empty">Cargando...</p>}
@@ -73,35 +109,83 @@ export default function Inicio() {
         </Link>
       )}
 
-      {!loading && !error && !destacado && (
-        <div className="hero hero-empty">
-          <div className="hero-title">Todavía no tenés viajes por delante</div>
-          <div className="hero-meta">Armá el próximo y empezá a llenar tu agenda.</div>
+      {!loading && !error && faltaLibreta && (
+        <p className="error">
+          Las secciones del día a día todavía no están creadas en la base. Corré{" "}
+          <code>supabase_libreta.sql</code> en Supabase → SQL Editor.
+        </p>
+      )}
+
+      {!loading && !error && !faltaLibreta && (
+        <div className="inicio-grid">
+          <div className="panel">
+            <h2 className="panel-title">
+              <Link href="/recordatorios">Para hoy</Link>
+            </h2>
+            {paraHoy.length === 0 && <p className="empty">Nada pendiente para hoy.</p>}
+            {paraHoy.map((r) => (
+              <RecordatorioRow
+                key={r.id}
+                recordatorio={r}
+                viajeNombre={null}
+                vencido={r.fecha < hoy}
+                onMarcar={() => marcar(r)}
+              />
+            ))}
+            {proximosRecordatorios.length > 0 && (
+              <>
+                <div className="card-sub" style={{ marginTop: 12 }}>
+                  Lo que viene
+                </div>
+                {proximosRecordatorios.map((r) => (
+                  <RecordatorioRow key={r.id} recordatorio={r} viajeNombre={null} onMarcar={() => marcar(r)} />
+                ))}
+              </>
+            )}
+          </div>
+
+          <div className="side-col">
+            {fijadas.map((n) => (
+              <Link href="/notas" className="nota-card nota-libre fijada card-link" key={n.id}>
+                <strong>{n.titulo}</strong>
+                {n.contenido && <p className="nota-texto">{n.contenido}</p>}
+              </Link>
+            ))}
+
+            {cumples.length > 0 && (
+              <div className="panel">
+                <h2 className="panel-title">
+                  <Link href="/contactos">Cumpleaños cerca</Link>
+                </h2>
+                {cumples.map(({ contacto, dias }) => (
+                  <div className="checklist-item" key={contacto.id}>
+                    <span className={dias <= 7 ? "cumple-cerca" : ""}>
+                      <Cake size={14} aria-hidden="true" /> {contacto.nombre}
+                    </span>
+                    <span className="card-sub">{textoCumple(dias)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {fijadas.length === 0 && cumples.length === 0 && (
+              <div className="panel">
+                <p className="empty">
+                  Fijá una nota en <Link href="/notas" className="btn-link">Notas</Link> para tenerla siempre acá.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
       {!loading && !error && (
-        <div className="chip-row">
-          <span className="chip">
-            <strong>{proximos.length}</strong> próximos
-          </span>
-          <span className="chip">
-            <strong>{enCurso.length}</strong> en curso
-          </span>
-          <span className="chip">
-            <strong>{realizados.length}</strong> realizados
-          </span>
-          <span className="chip">
-            <strong>{viajes.length}</strong> en total
-          </span>
-        </div>
+        <p style={{ marginTop: 20 }}>
+          <Link href="/viajes" className="btn-link">
+            Ver todos los viajes →
+          </Link>
+        </p>
       )}
-
-      <p style={{ marginTop: 20 }}>
-        <Link href="/viajes" className="btn-link">
-          Ver todos los viajes →
-        </Link>
-      </p>
     </div>
   );
 }

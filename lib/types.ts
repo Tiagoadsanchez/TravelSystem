@@ -62,3 +62,70 @@ export interface ChecklistItem {
   descripcion: string;
   completado: boolean;
 }
+
+// ---------- Día a día ----------
+
+export type EstadoLugar = "quiero_ir" | "fui" | "favorito";
+
+export interface Lugar {
+  id: string;
+  nombre: string;
+  tipo: string;
+  direccion: string | null;
+  ciudad: string | null;
+  link: string | null;
+  telefono: string | null;
+  estado: EstadoLugar;
+  puntaje: number | null;
+  notas: string | null;
+  viaje_id: string | null;
+  creado_en: string;
+}
+
+export interface Nota {
+  id: string;
+  titulo: string;
+  contenido: string | null;
+  etiquetas: string[];
+  fijada: boolean;
+  viaje_id: string | null;
+  lugar_id: string | null;
+  creado_en: string;
+  actualizado_en: string;
+}
+
+export interface Contacto {
+  id: string;
+  nombre: string;
+  relacion: string | null;
+  telefono: string | null;
+  email: string | null;
+  direccion: string | null;
+  cumpleanos: string | null;
+  notas: string | null;
+}
+
+export interface ListaItem {
+  id: string;
+  lista_id: string;
+  descripcion: string;
+  completado: boolean;
+}
+
+export interface Lista {
+  id: string;
+  nombre: string;
+  viaje_id: string | null;
+  creado_en: string;
+  lista_items: ListaItem[];
+}
+
+export interface Recordatorio {
+  id: string;
+  titulo: string;
+  fecha: string;
+  hora: string | null;
+  notas: string | null;
+  completado: boolean;
+  viaje_id: string | null;
+}
