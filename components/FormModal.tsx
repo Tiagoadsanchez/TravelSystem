@@ -11,6 +11,7 @@ interface FormModalProps {
   saving: boolean;
   error: string | null;
   submitLabel?: string;
+  savingLabel?: string;
   onClose: () => void;
   onSubmit: () => void;
   children: ReactNode;
@@ -25,6 +26,7 @@ export default function FormModal({
   saving,
   error,
   submitLabel = "Guardar",
+  savingLabel = "Guardando...",
   onClose,
   onSubmit,
   children,
@@ -48,7 +50,7 @@ export default function FormModal({
             Cancelar
           </button>
           <button type="submit" form={formId} disabled={saving}>
-            {saving ? "Guardando..." : submitLabel}
+            {saving ? savingLabel : submitLabel}
           </button>
         </>
       }

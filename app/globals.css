@@ -1563,3 +1563,45 @@ a.hero-empty:hover .hero-cta {
   padding: 10px 12px;
   font-size: 13px;
 }
+
+/* ---------- Generar itinerario ---------- */
+
+.trip-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trip-actions > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.itinerario-preview {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itinerario-preview ul {
+  list-style: none;
+  padding: 0 0 0 12px;
+  margin: 6px 0 0;
+  border-left: 2px solid var(--border);
+}
+
+.itinerario-preview ul li {
+  padding: 3px 0;
+}
+
+.itinerario-hora {
+  display: inline-block;
+  min-width: 48px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
