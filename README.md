@@ -27,25 +27,59 @@ Tu planner personal: notas, lugares, contactos, listas, recordatorios y viajes (
 
 5. Abrí el navegador en [http://localhost:3010](http://localhost:3010)
 
-## Qué incluye esta primera versión
+## Preparar la base de datos (Supabase)
 
-- Página principal: lista tus viajes y te deja crear uno nuevo (nombre + fechas)
-- Página de detalle de viaje (`/viaje/[id]`): muestra el cronograma día por día, con los eventos ordenados por horario, y te deja agregar nuevos días
-- Conexión directa a Supabase (Postgres) usando el esquema de `esquema_viajes.sql`
+En Supabase → **SQL Editor**, corré los scripts en este orden:
 
-## Importante sobre seguridad (RLS)
+| # | Script | Qué hace |
+|---|--------|----------|
+| 0 | `esquema_viajes.sql` | Tablas base: `viajes`, `dias`, `eventos`, `categorias`, `checklist_items`. **Ojo:** este archivo no está en el repo todavía. |
+| 1 | `supabase_auth_rls.sql` | Login con Supabase Auth y RLS: cada usuario ve solo sus viajes |
+| 2 | `supabase_categorias_crud.sql` | Permite crear, editar y borrar categorías desde la app |
+| 3 | `supabase_notas.sql` | Notas del viaje, de cada día y de cada actividad |
+| 4 | `supabase_viajeros.sql` | Viajeros y quién va en cada viaje |
+| 5 | `supabase_gastos.sql` | Gastos por viaje |
+| 6 | `supabase_libreta.sql` | Notas, lugares, contactos, listas y recordatorios |
 
-Las tablas creadas con el script SQL **no tienen Row Level Security (RLS) activado**,
-lo que significa que cualquiera con tu Publishable Key podría leer y escribir datos.
-Para un proyecto personal chico esto no es grave, pero antes de compartir la app
-públicamente conviene:
+Si te falta alguno, la app sigue andando, pero esa sección aparece vacía o da error.
 
-1. Activar RLS en cada tabla (Supabase → Table Editor → tabla → RLS)
-2. Agregar autenticación de usuarios (Supabase Auth) para que cada uno vea solo sus propios viajes
+## Qué hace la app
 
-## Próximos pasos sugeridos
+**Día a día**
 
-- Agregar formulario para crear eventos (actividades) dentro de cada día
-- Agregar categorías con color (ya están en la tabla `categorias`)
-- Reemplazar la vista de lista por un calendario visual (ej: librería `react-big-calendar`)
-- Agregar autenticación para poder usar la app desde varios dispositivos de forma privada
+- **Inicio:** recordatorios de hoy, notas fijadas, próximos cumpleaños y tu próximo viaje
+- **Notas:** con etiquetas, buscador y notas fijadas
+- **Recordatorios:** con fecha y hora opcional
+- **Listas:** listas de tareas con ítems para tildar
+- **Lugares:** restaurantes, bares, comercios, etc., con estado ("quiero ir", "fui", "favorito") y puntaje
+- **Contactos:** con teléfono, email y cumpleaños
+
+**Viajes**
+
+- **Mis viajes:** crear, editar y borrar viajes
+- **Detalle del viaje** (`/viaje/[id]`): agenda día por día, vista de mes y resumen, notas, viajeros y checklist
+- **Generar itinerario:** botón en el detalle del viaje que propone días y actividades a partir de tus preferencias (por ahora devuelve datos de ejemplo, todavía no usa IA)
+- **Gastos:** por viaje, con totales por moneda
+- **Viajeros:** fichas con datos y documento de cada persona
+- **Categorías:** con color, para organizar actividades y gastos
+
+**Cuenta**
+
+- Login con email y contraseña (Supabase Auth), y recuperación de contraseña por email
+- Seguridad con Row Level Security: cada usuario ve solo sus datos
+
+## Estructura del proyecto
+
+- `app/`: las páginas (Next.js App Router). `app/api/itinerario` es la API del itinerario.
+- `components/`: componentes de la interfaz (modales, tarjetas, sidebar)
+- `lib/data/`: funciones que leen y escriben en Supabase, una por tabla
+- `lib/`: tipos, fechas, formato de dinero y el cliente de Supabase
+
+## Tecnologías
+
+Next.js 14, React 18, TypeScript, Supabase (Postgres + Auth), date-fns, react-big-calendar y lucide-react.
+
+## Próximos pasos
+
+- Conectar la API del itinerario a una IA real (hoy devuelve datos de ejemplo)
+- Subir `esquema_viajes.sql` al repo para poder armar la base desde cero
