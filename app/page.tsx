@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Cake } from "lucide-react";
+import { Cake, Plus } from "lucide-react";
 import RecordatorioRow from "@/components/recordatorios/RecordatorioRow";
 import { listarViajes } from "@/lib/data/viajes";
 import { listarRecordatorios, marcarRecordatorio } from "@/lib/data/recordatorios";
@@ -109,6 +109,17 @@ export default function Inicio() {
         </Link>
       )}
 
+      {!loading && !error && !destacado && (
+        <Link href="/viajes" className="hero hero-empty">
+          <div className="hero-label">Sin viajes por delante</div>
+          <div className="hero-title">Planificá tu próximo viaje</div>
+          <div className="hero-meta">Armá el itinerario día por día, con viajeros, gastos y notas.</div>
+          <span className="hero-cta">
+            <Plus size={16} aria-hidden="true" /> Crear viaje
+          </span>
+        </Link>
+      )}
+
       {!loading && !error && faltaLibreta && (
         <p className="error">
           Las secciones del día a día todavía no están creadas en la base. Corré{" "}
@@ -142,6 +153,9 @@ export default function Inicio() {
                 ))}
               </>
             )}
+            <Link href="/recordatorios" className="btn-add">
+              <Plus size={16} aria-hidden="true" /> Agregar recordatorio
+            </Link>
           </div>
 
           <div className="side-col">
@@ -170,9 +184,11 @@ export default function Inicio() {
 
             {fijadas.length === 0 && cumples.length === 0 && (
               <div className="panel">
-                <p className="empty">
-                  Fijá una nota en <Link href="/notas" className="btn-link">Notas</Link> para tenerla siempre acá.
-                </p>
+                <h2 className="panel-title">Nota fijada</h2>
+                <p className="empty">Fijá una nota para tenerla siempre a mano en el inicio.</p>
+                <Link href="/notas" className="btn-add">
+                  <Plus size={16} aria-hidden="true" /> Ir a Notas
+                </Link>
               </div>
             )}
           </div>

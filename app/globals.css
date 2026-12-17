@@ -7,10 +7,10 @@
 
   --text: #0f2e33;
   --text-2: #2f6a6f;
-  --text-3: #6b9498;
+  --text-3: #4a7377;
 
-  --primary: #0e8c8c;
-  --primary-hover: #0b7575;
+  --primary: #0a7a7a;
+  --primary-hover: #085f5f;
   --primary-soft: #d9f0ee;
   --on-primary: #ffffff;
 
@@ -318,6 +318,24 @@ body {
   .page {
     padding: 20px 16px 64px;
   }
+
+  /* áreas táctiles de al menos 44px en móvil */
+  .sidebar-link {
+    min-height: 44px;
+  }
+
+  .mobile-topbar .icon-btn,
+  .sidebar-footer .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* 16px evita el zoom automático de iOS al enfocar un campo */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 /* ---------- Tipografía ---------- */
@@ -420,7 +438,7 @@ textarea:focus,
 select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-soft);
+  box-shadow: 0 0 0 1px var(--primary), 0 0 0 4px var(--primary-soft);
 }
 
 input[type="color"] {
@@ -461,9 +479,26 @@ button:hover {
 }
 
 button:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--primary-soft);
+a:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* sobre fondos de color primario el anillo va en blanco para que se vea */
+.hero:focus-visible,
+.sidebar-link.active:focus-visible,
+.pill.active:focus-visible,
+.day-chip.selected:focus-visible {
+  outline-color: var(--text);
+}
+
+.checklist-label input:focus-visible,
+.checkbox-inline input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 button:disabled {
@@ -1064,6 +1099,38 @@ button.persona-row:hover {
 .btn-add:hover {
   background: transparent;
   color: var(--primary-hover);
+}
+
+a.btn-add {
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.btn-add:hover {
+  text-decoration: underline;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+a.hero-empty:hover {
+  background: var(--surface);
+  border-color: var(--primary);
+}
+
+a.hero-empty:hover .hero-cta {
+  background: var(--primary-hover);
 }
 
 .nota-card {
