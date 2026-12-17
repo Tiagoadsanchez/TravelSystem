@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
+import { Sparkles } from "lucide-react";
 import CalendarView from "./CalendarView";
 import { useConfirm } from "@/components/ConfirmProvider";
 import NotaModal from "@/components/NotaModal";
@@ -15,6 +16,8 @@ import ViajeroModal from "@/components/viajeros/ViajeroModal";
 import ResumenViaje from "@/components/viaje/ResumenViaje";
 import EventoModal from "@/components/viaje/EventoModal";
 import DiaModal from "@/components/viaje/DiaModal";
+import GenerarItinerarioModal from "@/components/viaje/GenerarItinerarioModal";
+import type { ItinerarioIA } from "@/lib/itinerario";
 import { fechaCorta, fechaLarga, hoyISO, rangoFechas } from "@/lib/dates";
 import { obtenerViaje, actualizarNotasViaje } from "@/lib/data/viajes";
 import { listarCategorias } from "@/lib/data/categorias";
@@ -57,7 +60,8 @@ type ModalState =
   | { tipo: "evento-nuevo"; diaId: string }
   | { tipo: "evento-editar"; eventoId: string }
   | { tipo: "viajeros-viaje" }
-  | { tipo: "viajero-ver"; viajeroId: string };
+  | { tipo: "viajero-ver"; viajeroId: string }
+  | { tipo: "generar-itinerario" };
 
 const VISTAS: { valor: Vista; etiqueta: string }[] = [
   { valor: "agenda", etiqueta: "Agenda" },
@@ -217,6 +221,50 @@ export default function DetalleViaje() {
     await reportar(await eliminarEvento(evento.id));
   }
 
+  // ---------- ITINERARIO GENERADO ----------
+
+  // Crea los días que falten y les suma las actividades propuestas.
+  // Si un día ya existe, se usa ese (no se pisa su título ni se borra nada).
+  async function agregarItinerario(itinerario: ItinerarioIA): Promise<string | null> {
+    const diaIdPorFecha = new Map(dias.map((d) => [d.fecha, d.id]));
+    const categoriaIdPorNombre = new Map(categorias.map((c) => [c.nombre.toLowerCase(), c.id]));
+
+    for (const dia of itinerario.dias) {
+      let diaId = diaIdPorFecha.get(dia.fecha);
+      if (!diaId) {
+        const res = await crearDia(id, dia.fecha, dia.titulo);
+        if (res.error || !res.data) {
+          await cargarTodo();
+          return res.error?.message ?? "No se pudo crear el día.";
+        }
+        diaId = res.data.id;
+        diaIdPorFecha.set(dia.fecha, diaId);
+      }
+
+      for (const actividad of dia.actividades) {
+        const res = await crearEvento(diaId, {
+          titulo: actividad.titulo,
+          ubicacion: actividad.ubicacion,
+          hora_inicio: actividad.hora_inicio,
+          hora_fin: actividad.hora_fin,
+          categoria_id: actividad.categoria
+            ? categoriaIdPorNombre.get(actividad.categoria.toLowerCase()) ?? null
+            : null,
+        });
+        if (res.error) {
+          // Lo que ya se guardó queda guardado: recargamos para mostrarlo.
+          await cargarTodo();
+          return res.error.message;
+        }
+      }
+    }
+
+    await cargarTodo();
+    if (itinerario.dias[0]) setFechaSel(itinerario.dias[0].fecha);
+    setVista("agenda");
+    return null;
+  }
+
   // ---------- VIAJEROS ----------
 
   const guardarViajerosViaje = async (ids: string[]) =>
@@ -257,19 +305,24 @@ export default function DetalleViaje() {
             {fechaCorta(viaje.fecha_inicio, true)} → {fechaCorta(viaje.fecha_fin, true)}
           </p>
         </div>
-        <div className="pill-tabs" role="tablist" aria-label="Vistas del viaje">
-          {VISTAS.map((v) => (
-            <button
-              key={v.valor}
-              type="button"
-              role="tab"
-              aria-selected={vista === v.valor}
-              className={"pill" + (vista === v.valor ? " active" : "")}
-              onClick={() => setVista(v.valor)}
-            >
-              {v.etiqueta}
-            </button>
-          ))}
+        <div className="trip-actions">
+          <button type="button" onClick={() => setModal({ tipo: "generar-itinerario" })}>
+            <Sparkles size={16} aria-hidden="true" /> Generar itinerario
+          </button>
+          <div className="pill-tabs" role="tablist" aria-label="Vistas del viaje">
+            {VISTAS.map((v) => (
+              <button
+                key={v.valor}
+                type="button"
+                role="tab"
+                aria-selected={vista === v.valor}
+                className={"pill" + (vista === v.valor ? " active" : "")}
+                onClick={() => setVista(v.valor)}
+              >
+                {v.etiqueta}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -422,6 +475,15 @@ export default function DetalleViaje() {
             />
           ) : null;
         })()}
+
+      {modal?.tipo === "generar-itinerario" && (
+        <GenerarItinerarioModal
+          viaje={viaje}
+          categorias={categorias}
+          onAgregar={agregarItinerario}
+          onClose={cerrarModal}
+        />
+      )}
 
       {modal?.tipo === "viajeros-viaje" && (
         <ViajerosViajeModal
