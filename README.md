@@ -33,7 +33,7 @@ En Supabase → **SQL Editor**, corré los scripts en este orden:
 
 | # | Script | Qué hace |
 |---|--------|----------|
-| 0 | `esquema_viajes.sql` | Tablas base: `viajes`, `dias`, `eventos`, `categorias`, `checklist_items`. **Ojo:** este archivo no está en el repo todavía. |
+| 0 | `esquema_viajes.sql` | Tablas base: `viajes`, `dias`, `eventos`, `categorias`, `checklist_items` |
 | 1 | `supabase_auth_rls.sql` | Login con Supabase Auth y RLS: cada usuario ve solo sus viajes |
 | 2 | `supabase_categorias_crud.sql` | Permite crear, editar y borrar categorías desde la app |
 | 3 | `supabase_notas.sql` | Notas del viaje, de cada día y de cada actividad |
@@ -82,4 +82,3 @@ Next.js 14, React 18, TypeScript, Supabase (Postgres + Auth), date-fns, react-bi
 ## Próximos pasos
 
 - Conectar la API del itinerario a una IA real (hoy devuelve datos de ejemplo)
-- Subir `esquema_viajes.sql` al repo para poder armar la base desde cero
