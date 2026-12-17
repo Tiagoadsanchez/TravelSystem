@@ -1258,9 +1258,25 @@ a.hero-empty:hover .hero-cta {
 
 .form-row > div {
   flex: 1;
+  /* sin esto el input no se achica por debajo de su ancho natural y se sale del modal */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.form-row input,
+.form-row select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* en el celular, un campo por fila: dos lado a lado quedan muy apretados */
+@media (max-width: 480px) {
+  .form-row {
+    flex-direction: column;
+    gap: 10px; /* igual que el resto del formulario */
+  }
 }
 
 .evento {
